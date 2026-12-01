@@ -1,0 +1,14 @@
+# Python and test output
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.coverage
+coverage.xml
+
+# Installed dependencies and scanner output
+node_modules/
+.scannerwork/
+
+# Local application state
+**/data/dgte_state.json
