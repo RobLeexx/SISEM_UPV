@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DGTE · Compilador OO-Method Consola Interactiva</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223d;
+      --border: #28365c;
+      --text: #e6ecff;
+      --muted: #95a4d1;
+      --accent: #5b8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(90deg, #111933, #172347);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+    header .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .agent-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .agent-bar input, .agent-bar select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 1050px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: #b7c8ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .form-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .form-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .field {
+      margin-bottom: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: #29385e; }
+    button.danger { background: #991b1b; }
+    .feedback {
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .feedback.ok { border-color: var(--accent-2); color: #bbf7d0; }
+    .feedback.err { border-color: var(--err); color: #fecaca; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: #1f2e56;
+      color: #c7d6ff;
+    }
+    .badge.full { background: #451a03; color: #fcd34d; }
+    .badge.flight { background: #052e16; color: #86efac; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 260px;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>DGTE · Sistema Compilado OO-Method (FastAPI + JSON ORM)</h1>
+      <div class="sub">Equivalencia funcional: Modelo de Objetos · Modelo Dinámico (DTE) · Modelo Funcional</div>
+    </div>
+    <div class="agent-bar">
+      <label style="font-size:0.8rem;color:var(--muted);">Agente:</label>
+      <input id="agenteNombre" type="text" value="Inspectora Elena Ruiz" />
+      <select id="agenteRol">
+        <option value="EmpleadoDGTE" selected>EmpleadoDGTE</option>
+        <option value="SinPermiso">SinPermiso (prueba rechazo)</option>
+      </select>
+      <button class="secondary" onclick="refrescarEstado()">Actualizar</button>
+      <button class="danger" onclick="reiniciarSistema()">Reiniciar JSON</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div>
+      <div id="feedbackBox" class="feedback">Listo para ejecutar eventos y transacciones del dominio.</div>
+
+      <div class="card">
+        <h2>1. Naves Nodriza (NaveNodriza)</h2>
+        <div class="grid-2">
+          <div class="form-box">
+            <h3>crearNaveNodriza</h3>
+            <div class="field"><label>p_idNaveNodriza</label><input id="nnId" placeholder="NN-01" /></div>
+            <div class="field"><label>p_nombreNaveNodriza</label><input id="nnNombre" placeholder="Nodriza Olympus" /></div>
+            <button onclick="postJson('/api/naves-nodriza/crear', {
+              p_idNaveNodriza: v('nnId'),
+              p_nombreNaveNodriza: v('nnNombre')
+            })">Ejecutar crearNaveNodriza</button>
+          </div>
+          <div class="form-box">
+            <h3>modificarNombreNaveNodriza</h3>
+            <div class="field"><label>p_idNaveNodriza</label><input id="nnModId" placeholder="NN-01" /></div>
+            <div class="field"><label>p_nuevoNombre</label><input id="nnNuevoNombre" placeholder="Nodriza Olympus II" /></div>
+            <button onclick="postJson('/api/naves-nodriza/modificar-nombre', {
+              p_idNaveNodriza: v('nnModId'),
+              p_nuevoNombre: v('nnNuevoNombre')
+            })">Ejecutar modificarNombreNaveNodriza</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Aeronaves (Aeronave)</h2>
+        <div class="form-box">
+          <h3>crearAeronave</h3>
+          <div class="grid-2">
+            <div class="field"><label>p_idAeronave</label><input id="aeId" placeholder="AE-100" /></div>
+            <div class="field"><label>p_nombreAeronave</label><input id="aeNombre" placeholder="Halcón de Marte" /></div>
+            <div class="field"><label>p_maxMarcianos</label><input id="aeMax" type="number" value="3" /></div>
+            <div class="field"><label>p_idOrigen</label><input id="aeOrigen" placeholder="NN-01" /></div>
+            <div class="field"><label>p_idDestino</label><input id="aeDestino" placeholder="NN-02" /></div>
+          </div>
+          <button onclick="postJson('/api/aeronaves/crear', {
+            p_idAeronave: v('aeId'),
+            p_nombreAeronave: v('aeNombre'),
+            p_maxMarcianos: parseInt(v('aeMax'), 10),
+            p_idOrigen: v('aeOrigen'),
+            p_idDestino: v('aeDestino')
+          })">Ejecutar crearAeronave</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Pasajeros, Embarque/Desembarque y Transacción Local</h2>
+        <div class="grid-2">
+          <div class="form-box">
+            <h3>crearPasajero</h3>
+            <div class="field"><label>p_idPasajero</label><input id="paxId" placeholder="M-01" /></div>
+            <div class="field"><label>p_nombrePasajero</label><input id="paxNombre" placeholder="Zorgon" /></div>
+            <button onclick="postJson('/api/pasajeros/crear', {
+              p_idPasajero: v('paxId'),
+              p_nombrePasajero: v('paxNombre')
+            })">Ejecutar crearPasajero</button>
+          </div>
+          <div class="form-box">
+            <h3>altaYAsignarPasajero (Transacción)</h3>
+            <div class="field"><label>p_idPasajero</label><input id="txPaxId" placeholder="M-02" /></div>
+            <div class="field"><label>p_nombrePasajero</label><input id="txPaxNombre" placeholder="Vexia" /></div>
+            <div class="field"><label>p_idAeronave</label><input id="txAeroId" placeholder="AE-100" /></div>
+            <button onclick="postJson('/api/transacciones/alta-y-asignar-pasajero', {
+              p_idPasajero: v('txPaxId'),
+              p_nombrePasajero: v('txPaxNombre'),
+              p_idAeronave: v('txAeroId')
+            })">Ejecutar altaYAsignarPasajero</button>
+          </div>
+          <div class="form-box">
+            <h3>asignarPasajeroAeronave</h3>
+            <div class="field"><label>p_idPasajero</label><input id="asigPaxId" placeholder="M-01" /></div>
+            <div class="field"><label>p_idAeronave</label><input id="asigAeroId" placeholder="AE-100" /></div>
+            <button onclick="postJson('/api/eventos/asignar-pasajero', {
+              p_idPasajero: v('asigPaxId'),
+              p_idAeronave: v('asigAeroId')
+            })">Ejecutar asignarPasajeroAeronave</button>
+          </div>
+          <div class="form-box">
+            <h3>bajarPasajeroAeronave</h3>
+            <div class="field"><label>p_idPasajero</label><input id="bajPaxId" placeholder="M-01" /></div>
+            <div class="field"><label>p_idAeronave</label><input id="bajAeroId" placeholder="AE-100" /></div>
+            <button onclick="postJson('/api/eventos/bajar-pasajero', {
+              p_idPasajero: v('bajPaxId'),
+              p_idAeronave: v('bajAeroId')
+            })">Ejecutar bajarPasajeroAeronave</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>4. Revisiones Históricas (Revision)</h2>
+        <div class="form-box">
+          <h3>registrarRevisionAeronave</h3>
+          <div class="grid-2">
+            <div class="field"><label>p_idRevision</label><input id="revId" placeholder="REV-01" /></div>
+            <div class="field"><label>p_nombreRevisor</label><input id="revNombre" placeholder="Revisor Kael" /></div>
+            <div class="field"><label>p_idAeronave</label><input id="revAeroId" placeholder="AE-100" /></div>
+            <div class="field"><label>p_fecha</label><input id="revFecha" type="date" /></div>
+          </div>
+          <button onclick="postJson('/api/revisiones/registrar', {
+            p_idRevision: v('revId'),
+            p_nombreRevisor: v('revNombre'),
+            p_idAeronave: v('revAeroId'),
+            p_fecha: v('revFecha')
+          })">Ejecutar registrarRevisionAeronave</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Naves Nodriza</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Estado DTE</th></tr></thead>
+          <tbody id="tblNaves"></tbody>
+        </table>
+
+        <h2>Aeronaves (con Atributos Derivados)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Nombre</th><th>Origen→Destino</th>
+              <th>Pax/Max</th><th>Plazas Disp.</th><th>Circular</th><th>Estado DTE</th>
+            </tr>
+          </thead>
+          <tbody id="tblAeronaves"></tbody>
+        </table>
+
+        <h2>Pasajeros</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>aBordo</th><th>Aeronave</th><th>Estado DTE</th></tr></thead>
+          <tbody id="tblPasajeros"></tbody>
+        </table>
+
+        <h2>Revisiones Históricas</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Fecha</th><th>Aeronave</th><th>Revisor</th><th>N° Pax</th><th>Marcianos</th></tr></thead>
+          <tbody id="tblRevisiones"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Snapshot JSON Persistido (ORM)</h2>
+        <pre id="jsonDump">{}</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const v = (id) => document.getElementById(id).value;
+    document.getElementById("revFecha").value = new Date().toISOString().slice(0, 10);
+
+    function setFeedback(text, isError = false) {
+      const box = document.getElementById("feedbackBox");
+      box.textContent = text;
+      box.className = "feedback " + (isError ? "err" : "ok");
+    }
+
+    async function postJson(url, body) {
+      body.agente_nombre = v("agenteNombre");
+      body.agente_rol = v("agenteRol");
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data?.detail?.mensaje || JSON.stringify(data);
+          setFeedback("Rechazo de regla/precondición: " + msg, true);
+        } else {
+          setFeedback("Evento ejecutado correctamente: " + (data.evento || "OK"));
+        }
+        await refrescarEstado();
+      } catch (err) {
+        setFeedback("Error de red: " + err.message, true);
+      }
+    }
+
+    async function reiniciarSistema() {
+      await postJson("/api/sistema/reiniciar", {});
+    }
+
+    async function refrescarEstado() {
+      const res = await fetch("/api/estado");
+      const state = await res.json();
+      document.getElementById("jsonDump").textContent = JSON.stringify(state, null, 2);
+
+      document.getElementById("tblNaves").innerHTML = (state.naves_nodriza || []).map(n => `
+        <tr>
+          <td>${n.idNaveNodriza}</td>
+          <td>${n.nombreNaveNodriza}</td>
+          <td><span class="badge">${n.estado}</span></td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" style="color:var(--muted)">Sin naves nodriza</td></tr>`;
+
+      document.getElementById("tblAeronaves").innerHTML = (state.aeronaves || []).map(a => {
+        const cls = a.estado === "OperativaCapacidadCompleta" ? "badge full" : "badge";
+        return `
+          <tr>
+            <td>${a.idAeronave}</td>
+            <td>${a.nombreAeronave}</td>
+            <td>${a.idNaveNodrizaOrigen} → ${a.idNaveNodrizaDestino}</td>
+            <td>${a.numPasajerosActuales} / ${a.maxMarcianos}</td>
+            <td>${a.plazasDisponibles}</td>
+            <td>${a.esRutaCircular ? "Sí" : "No"}</td>
+            <td><span class="${cls}">${a.estado}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="color:var(--muted)">Sin aeronaves</td></tr>`;
+
+      document.getElementById("tblPasajeros").innerHTML = (state.pasajeros || []).map(p => {
+        const cls = p.aBordo ? "badge flight" : "badge";
+        return `
+          <tr>
+            <td>${p.idPasajero}</td>
+            <td>${p.nombrePasajero}</td>
+            <td>${p.aBordo ? "Sí" : "No"}</td>
+            <td>${p.idAeronaveActual || "—"}</td>
+            <td><span class="${cls}">${p.estado}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="color:var(--muted)">Sin pasajeros</td></tr>`;
+
+      document.getElementById("tblRevisiones").innerHTML = (state.revisiones || []).map(r => `
+        <tr>
+          <td>${r.idRevision}</td>
+          <td>${r.fecha}</td>
+          <td>${r.idAeronaveRevisada}</td>
+          <td>${r.nombreRevisor}</td>
+          <td>${r.numMarcianosRevisados}</td>
+          <td>${(r.listaMarcianosABordo || []).join(", ") || "—"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="color:var(--muted)">Sin revisiones</td></tr>`;
+    }
+
+    refrescarEstado();
+  </script>
+</body>
+</html>
